@@ -1,0 +1,71 @@
+# Máy chủ của GitHub build và kiểm tra thay cho máy cá nhân.
+#  - Mỗi lần push nhánh main: chạy kiểm thử, dựng cả hệ thống bằng Docker Compose và thử truy cập.
+#  - Khi push tag v1, v2...: làm như trên rồi đẩy image có đúng tag đó lên Docker Hub.
+# Cần tạo trong GitHub > Settings > Secrets and variables > Actions:
+#  DOCKERHUB_USERNAME, DOCKERHUB_TOKEN
+name: Kiểm thử và đóng gói
+
+on:
+  push:
+    branches: [main]
+    tags: ["v[0-9]+"]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      db:
+        image: postgres:17-bookworm
+        env: { POSTGRES_USER: task, POSTGRES_PASSWORD: ci-only, POSTGRES_DB: task_test }
+        ports: ["5432:5432"]
+        options: --health-cmd "pg_isready -U task" --health-interval 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.13" }
+      - run: pip install -r backend/requirements-dev.txt
+      - working-directory: backend
+        env: { TEST_DATABASE_URL: "postgresql+psycopg://task:ci-only@localhost/task_test" }
+        run: pytest -q
+
+  docker:
+    needs: test
+    runs-on: ubuntu-latest
+    env:
+      DOCKERHUB_USER: ${{ secrets.DOCKERHUB_USERNAME || 'local' }}
+      APP_VERSION: ${{ github.ref_type == 'tag' && github.ref_name || 'dev' }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Dựng hệ thống bằng Docker Compose
+        run: |
+          echo "POSTGRES_PASSWORD=$(openssl rand -hex 16)" >> .env
+          echo "JWT_SECRET=$(openssl rand -hex 32)" >> .env
+          docker compose up --build --wait --wait-timeout 180
+      - name: Thử đi qua frontend tới backend và database
+        run: |
+          curl -fsS localhost:8080/version.json | grep "\"$APP_VERSION\""
+          curl -fsS localhost:8080/api/info | grep "\"$APP_VERSION\""
+          curl -fsS localhost:8080/api/ready
+          curl -fsS -H 'Content-Type: application/json' localhost:8080/api/auth/register \
+            -d '{"email":"ci@example.com","full_name":"CI","password":"matkhau123"}' -o /dev/null
+      - name: Dữ liệu còn sau khi tạo lại container database
+        run: |
+          docker compose down
+          docker compose up --wait --wait-timeout 180
+          curl -fsS -H 'Content-Type: application/json' localhost:8080/api/auth/login \
+            -d '{"email":"ci@example.com","password":"matkhau123"}' -o /dev/null
+      - if: failure()
+        run: docker compose logs
+      - name: Đẩy lên Docker Hub
+        if: github.ref_type == 'tag'
+        env: { TOKEN: "${{ secrets.DOCKERHUB_TOKEN }}" }
+        run: |
+          echo "$TOKEN" | docker login -u "$DOCKERHUB_USER" --password-stdin
+          docker compose push backend frontend
+          # Đọc lại từ Docker Hub để chắc chắn image đã lên (tên lấy từ docker-compose.yml).
+          for image in $(docker compose config --images | grep "^$DOCKERHUB_USER/"); do
+            docker buildx imagetools inspect "$image"
+          done

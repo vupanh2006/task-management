@@ -1,0 +1,18 @@
+# Bí mật
+.env
+.env.local
+*.pem
+*.key
+*kubeconfig*
+k8s/secret.yaml
+
+# Sinh ra khi chạy
+.venv/
+__pycache__/
+.pytest_cache/
+*.db
+docs/ket-qua-kiem-tra-may.txt
+
+# Công cụ
+.idea/
+.vscode/

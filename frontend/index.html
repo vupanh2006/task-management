@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sổ Việc | Quản lý công việc</title>
+  <meta name="description" content="Website quản lý công việc cá nhân">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css">
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+
+<!-- Bộ biểu tượng dùng chung: gọi bằng <use href="#i-ten"> -->
+<svg hidden>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="m4 6 1.5 1.5L8 5M4 12l1.5 1.5L8 11M4 18l1.5 1.5L8 17M11 6h9M11 12h9M11 18h9"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.5 3.5-7 8-7s8 2.500 8 7"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.500"/><path d="m16 16 4.500 4.500"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6.500 7l1 13h9l1-13M10 11v5M14 11v5"/></symbol>
+  <symbol id="i-exit" viewBox="0 0 24 24"><path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H9"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.500 4.500 4.500L19 7"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 4 3 20h18zM12 10v4.500M12 17v.5"/></symbol>
+</svg>
+
+<!-- ===== Đăng nhập / Đăng ký ===== -->
+<main id="auth" class="auth" hidden>
+  <div class="auth-page">
+    <p class="brand"><img src="favicon.svg" alt="" width="32" height="32">Sổ Việc</p>
+    <h1 id="auth-title"></h1>
+    <form id="auth-form" novalidate>
+      <label class="field" id="auth-name-field">Họ tên
+        <input name="full_name" autocomplete="name" maxlength="100">
+      </label>
+      <label class="field">Email
+        <input name="email" type="email" autocomplete="email" maxlength="254">
+      </label>
+      <label class="field">Mật khẩu
+        <input name="password" type="password">
+        <small id="auth-hint">Ít nhất 8 ký tự.</small>
+      </label>
+      <p class="form-error" role="alert"></p>
+      <button class="btn primary" id="auth-submit"></button>
+    </form>
+    <p class="auth-switch"><span id="auth-switch-text"></span> <button class="link" id="auth-switch"></button></p>
+  </div>
+</main>
+
+<!-- ===== Ứng dụng ===== -->
+<div id="shell" class="shell" hidden>
+  <aside class="sidebar">
+    <p class="brand"><img src="favicon.svg" alt="" width="32" height="32">Sổ Việc</p>
+    <nav aria-label="Điều hướng chính">
+      <a href="#tong-quan"><svg><use href="#i-home"/></svg>Tổng quan</a>
+      <a href="#cong-viec"><svg><use href="#i-list"/></svg>Công việc</a>
+      <a href="#ca-nhan"><svg><use href="#i-user"/></svg>Cá nhân</a>
+    </nav>
+    <div class="sidebar-foot">
+      <p id="who"></p>
+      <button class="link" data-action="logout"><svg><use href="#i-exit"/></svg>Đăng xuất</button>
+      <!-- Phiên bản và tên Pod: bằng chứng khi demo update, rollback và cân bằng tải -->
+      <dl id="build">
+        <dt>Giao diện</dt><dd id="fe-version">…</dd>
+        <dt>API</dt><dd id="be-version">…</dd>
+        <dt>Pod</dt><dd id="be-pod">…</dd>
+      </dl>
+    </div>
+  </aside>
+
+  <main class="content">
+    <!-- Tổng quan -->
+    <section id="view-tong-quan" hidden>
+      <header class="page-head">
+        <div><h1 id="dash-title">Tổng quan</h1><p id="dash-date" class="muted"></p></div>
+        <button class="btn primary" data-action="new-task"><svg><use href="#i-plus"/></svg>Thêm công việc</button>
+      </header>
+
+      <div class="stats">
+        <dl>
+          <div><dt>Tổng số</dt><dd id="s-total">0</dd></div>
+          <div class="is-done"><dt>Hoàn thành</dt><dd id="s-done">0</dd></div>
+          <div class="is-doing"><dt>Đang làm</dt><dd id="s-doing">0</dd></div>
+          <div class="is-todo"><dt>Cần làm</dt><dd id="s-todo">0</dd></div>
+          <div><dt>Chưa hoàn thành</dt><dd id="s-open">0</dd></div>
+        </dl>
+        <div class="bar" role="img" id="s-bar"><i class="done"></i><i class="doing"></i><i class="todo"></i></div>
+      </div>
+
+      <h2>Bảy ngày tới</h2>
+      <div id="week" class="week"></div>
+    </section>
+
+    <!-- Danh sách công việc -->
+    <section id="view-cong-viec" hidden>
+      <header class="page-head">
+        <h1>Công việc</h1>
+        <button class="btn primary" data-action="new-task"><svg><use href="#i-plus"/></svg>Thêm công việc</button>
+      </header>
+      <form id="filters" class="filters" role="search">
+        <label class="search"><span class="sr">Tìm công việc</span><svg><use href="#i-search"/></svg>
+          <input name="q" type="search" placeholder="Tìm theo tên hoặc mô tả" maxlength="200"></label>
+        <label><span class="sr">Lọc theo trạng thái</span><select name="status">
+          <option value="">Mọi trạng thái</option><option value="todo">Cần làm</option>
+          <option value="in_progress">Đang làm</option><option value="done">Hoàn thành</option></select></label>
+        <label><span class="sr">Lọc theo mức ưu tiên</span><select name="priority">
+          <option value="">Mọi mức ưu tiên</option><option value="high">Cao</option>
+          <option value="medium">Trung bình</option><option value="low">Thấp</option></select></label>
+        <label><span class="sr">Sắp xếp</span><select name="sort">
+          <option value="due">Hạn gần nhất trước</option><option value="priority">Ưu tiên cao trước</option>
+          <option value="newest">Mới tạo trước</option></select></label>
+      </form>
+      <table class="tasks">
+        <thead><tr><th><span class="sr">Hoàn thành</span></th><th>Công việc</th><th>Trạng thái</th><th>Ưu tiên</th><th>Hạn</th><th><span class="sr">Thao tác</span></th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+      <div id="empty" class="empty" hidden></div>
+      <footer id="pager" class="pager" hidden>
+        <span id="pager-text"></span>
+        <button class="btn" data-action="prev">Trang trước</button>
+        <button class="btn" data-action="next">Trang sau</button>
+      </footer>
+    </section>
+
+    <!-- Cá nhân -->
+    <section id="view-ca-nhan" hidden>
+      <header class="page-head"><h1>Cá nhân</h1></header>
+      <form id="profile-form" class="panel" novalidate>
+        <h2>Thông tin</h2>
+        <label class="field">Họ tên <input name="full_name" autocomplete="name" maxlength="100"></label>
+        <label class="field">Email <input name="email" disabled></label>
+        <p class="form-error" role="alert"></p>
+        <button class="btn primary">Lưu thông tin</button>
+      </form>
+      <form id="password-form" class="panel" novalidate>
+        <h2>Đổi mật khẩu</h2>
+        <label class="field">Mật khẩu hiện tại <input name="current_password" type="password" autocomplete="current-password"></label>
+        <label class="field">Mật khẩu mới <input name="new_password" type="password" autocomplete="new-password"><small>Ít nhất 8 ký tự.</small></label>
+        <p class="form-error" role="alert"></p>
+        <button class="btn primary">Đổi mật khẩu</button>
+      </form>
+      <button class="btn logout-mobile" data-action="logout"><svg><use href="#i-exit"/></svg>Đăng xuất</button>
+    </section>
+  </main>
+</div>
+
+<!-- ===== Hộp thoại ===== -->
+<dialog id="task-dialog" aria-labelledby="task-dialog-title">
+  <form id="task-form" novalidate>
+    <h2 id="task-dialog-title"></h2>
+    <label class="field">Tên công việc <input name="title" maxlength="200" autocomplete="off"></label>
+    <label class="field">Mô tả <textarea name="description" rows="3" maxlength="5000"></textarea></label>
+    <div class="field-row">
+      <label class="field">Trạng thái <select name="status">
+        <option value="todo">Cần làm</option><option value="in_progress">Đang làm</option><option value="done">Hoàn thành</option></select></label>
+      <label class="field">Mức ưu tiên <select name="priority">
+        <option value="low">Thấp</option><option value="medium">Trung bình</option><option value="high">Cao</option></select></label>
+      <label class="field">Hạn hoàn thành <input name="due_date" type="date" min="2000-01-01" max="2100-12-31"></label>
+    </div>
+    <p class="form-error" role="alert"></p>
+    <div class="dialog-actions">
+      <button type="button" class="btn" data-action="close-dialog">Huỷ</button>
+      <button class="btn primary" id="task-submit"></button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="confirm-dialog" aria-labelledby="confirm-title">
+  <h2 id="confirm-title">Xoá công việc?</h2>
+  <p><strong id="confirm-name"></strong> sẽ bị xoá vĩnh viễn.</p>
+  <div class="dialog-actions">
+    <button type="button" class="btn" data-action="close-dialog">Huỷ</button>
+    <button type="button" class="btn danger" id="confirm-ok">Xoá công việc</button>
+  </div>
+</dialog>
+
+<div id="toasts" role="status" aria-live="polite"></div>
+</body>
+</html>

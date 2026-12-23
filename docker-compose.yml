@@ -1,0 +1,43 @@
+# Chạy thử toàn bộ hệ thống bằng Docker:  docker compose up --build --wait
+# Mở http://localhost:8080
+services:
+  db:
+    image: postgres:17-bookworm
+    environment:
+      POSTGRES_USER: task
+      POSTGRES_DB: task
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Hay tao file .env tu .env.example}
+    volumes:
+      - db-data:/var/lib/postgresql/data   # dữ liệu còn nguyên khi container bị tạo lại
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U task -d task"]
+      interval: 5s
+      retries: 10
+
+  backend:
+    image: ${DOCKERHUB_USER:-local}/soviec-backend:${APP_VERSION:-v1}
+    build:
+      context: ./backend
+      args: { APP_VERSION: "${APP_VERSION:-v1}" }
+    environment:
+      DATABASE_URL: postgresql+psycopg://task:${POSTGRES_PASSWORD}@db:5432/task
+      JWT_SECRET: ${JWT_SECRET:?Hay tao file .env tu .env.example}
+    depends_on:
+      db: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://localhost:8000/api/ready', timeout=3)"]
+      interval: 5s
+      retries: 12
+
+  frontend:
+    image: ${DOCKERHUB_USER:-local}/soviec-frontend:${APP_VERSION:-v1}
+    build:
+      context: ./frontend
+      args: { APP_VERSION: "${APP_VERSION:-v1}" }
+    ports:
+      - "8080:8080"
+    depends_on:
+      backend: { condition: service_healthy }
+
+volumes:
+  db-data:
