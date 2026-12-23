@@ -12,12 +12,12 @@
 | Dữ liệu mẫu cho giảng viên | Xong | Biến `DEMO_PASSWORD` |
 | Dockerfile, `.dockerignore`, tag phiên bản | Xong | Thư mục gốc |
 | Bí mật qua biến môi trường, không có trong Git | Xong | `.env.example`, `.gitignore` |
-| Sơ đồ kiến trúc | Xong, đối chiếu lại sau khi triển khai | `docs/architecture.png` |
-| URL công khai trên cloud | **Chưa** | Railway |
-| Log và ít nhất một số liệu giám sát | **Chưa có ảnh** | Logs, Metrics của Railway |
-| Theo dõi chi phí | **Chưa có ảnh** | Trang Usage của Railway |
+| Sơ đồ kiến trúc | Xong, khớp với hệ thống đang chạy | `docs/architecture.png` |
+| URL công khai trên cloud | Xong, vùng Singapore | https://task-management-production-58a1beed.up.railway.app |
+| Log và ít nhất một số liệu giám sát | Xong | `screenshots/cloud/` |
+| Theo dõi chi phí | Xong | `screenshots/cloud/chi-phi-usage.jpg` |
 | Xác thực đa yếu tố cho tài khoản | **Chưa** | GitHub, Railway |
-| Kiểm thử T1–T7 trên cloud | **Chưa** | `docs/test-results.md` |
+| Kiểm thử T1–T7 trên cloud | Đạt 6/7, T2 còn thiếu bước đăng ký | `docs/test-results.md` |
 | Chạy được trên máy ít nhất 2 thành viên | **Mới 1 máy** | `scripts/chay-local.bat` |
 | Một thành viên khác triển khai lại theo README | **Chưa** | `README.md` |
 
@@ -26,20 +26,20 @@
 | Sản phẩm | Trạng thái |
 |---|---|
 | Link Git | Có |
-| Link ứng dụng đang chạy | Chưa |
-| Báo cáo PDF 10–20 trang | Chưa, cần ảnh từ cloud |
-| Slide | Chưa |
-| Video demo 5–7 phút | Chưa, nhóm tự quay |
+| Link ứng dụng đang chạy | Có |
+| Báo cáo PDF 10–20 trang | Có bản thảo, nhóm điền tên và phần còn thiếu |
+| Slide | Có, nhóm điền tên |
+| Video demo 5–7 phút | Chưa, có kịch bản |
 | Bảng phân công và tỷ lệ đóng góp | Chưa, nhóm tự thống nhất |
 
 ## 3. Điểm cộng
 
 | Mục | Điểm | Trạng thái |
 |---|---|---|
-| CI/CD tự động | +0,5 | GitHub Actions kiểm thử và build; Railway tự triển khai khi có code mới (cần bật) |
+| CI/CD tự động | +0,5 | GitHub Actions kiểm thử và build; Railway tự triển khai khi có code mới |
 | HTTPS và tên miền | +0,25 | Railway cấp HTTPS và tên miền con; hỏi giảng viên có tính không |
 | Sao lưu và khôi phục được kiểm chứng | +0,25 | Đã thử, chạy lại trong CI |
-| Kiểm thử tải | +0,25 | Có script và phân tích, đo lại trên cloud |
+| Kiểm thử tải | +0,25 | Có script và phân tích, chưa đo lại trên cloud |
 | Infrastructure as Code | +0,5 | Chưa làm |
 
 ## 4. Lựa chọn kỹ thuật
@@ -54,16 +54,18 @@
 ## 5. Ước tính chi phí một tháng
 
 Đơn giá Railway: RAM 10 USD/GB, vCPU 20 USD, ổ đĩa 0,15 USD/GB, dữ liệu ra 0,05 USD/GB.
-Giả định chạy liên tục, ít người dùng; thay bằng số thật trong Metrics sau khi triển khai.
+Giả định chạy liên tục, ít người dùng. RAM và CPU lấy từ Metrics ngày 23/12/2026.
 
-| Khoản | Giả định | USD |
+| Khoản | Mức dùng | USD |
 |---|---|---|
-| RAM ứng dụng | 0,15 GB | 1,50 |
-| RAM database | 0,15 GB | 1,50 |
-| CPU cả hai | trung bình 0,03 vCPU | 0,60 |
+| RAM ứng dụng | 0,12 GB | 1,20 |
+| RAM database | 0,07 GB | 0,70 |
+| CPU cả hai | 0,005 vCPU | 0,10 |
 | Ổ đĩa | 0,5 GB | 0,08 |
 | Dữ liệu ra | 1 GB | 0,05 |
-| **Tổng** | | **3,73** |
+| **Tổng** | | **2,13** |
+
+Đang dùng thử nên trả 0 USD. Sau đó gói Hobby 5 USD/tháng đã gồm 5 USD tài nguyên.
 
 ## 6. Phân công
 

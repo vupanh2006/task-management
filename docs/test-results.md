@@ -2,17 +2,21 @@
 
 ## Trên cloud (theo bảng T1–T7 của đề)
 
-Chưa triển khai. Điền sau khi có URL công khai, mỗi dòng kèm một ảnh trong `screenshots/cloud/`.
+Railway, 23/12/2026. Ảnh trong `screenshots/cloud/`, địa chỉ IP trong log đã được che.
 
-| Mã | Tình huống | Cách thử | Kết quả | Ảnh |
+| Mã | Tình huống | Kết quả quan sát được | Đánh giá | Ảnh |
 |---|---|---|---|---|
-| T1 | Mở URL công khai | Mở bằng điện thoại, không dùng wifi trường | | |
-| T2 | Đăng ký và đăng nhập | Tạo tài khoản mới, đăng xuất, đăng nhập lại | | |
-| T3 | Thêm, sửa, xoá công việc | Làm trên web rồi xem bảng `tasks` trong database | | |
-| T4 | Khởi động lại ứng dụng | Bấm Restart trên Railway rồi đăng nhập lại | | |
-| T5 | Gọi `/health` | Mở `<URL>/health` | | |
-| T6 | Gửi dữ liệu không hợp lệ | Đăng ký với email sai hoặc mật khẩu ngắn | | |
-| T7 | Xem log | Tìm request của T6 (mã 422) trong Logs | | |
+| T1 | Mở URL công khai | Trang web hiển thị bình thường qua HTTPS | Đạt | `t1-tong-quan.jpg` |
+| T2 | Đăng ký và đăng nhập | Đăng nhập tài khoản demo được, thấy 9 công việc. Đăng ký tài khoản mới: **chưa thử trên cloud** | Chờ | |
+| T3 | Thêm, sửa, xoá công việc | Từ 9 lên 10 việc, đổi được tên và trạng thái, xoá xong còn 9. Log: `DELETE /api/tasks/10` mã 204 | Đạt | `t3-them.jpg`, `t3-xoa.jpg`, `t3-sau-khi-xoa.jpg` |
+| T4 | Khởi động lại ứng dụng | Container được thay mới, công việc vừa tạo vẫn còn | Đạt | `t4-du-lieu-con-sau-trien-khai-lai.jpg` |
+| T5 | Gọi `/health` | `{"status":"ok","database":"ok","version":"v2"}` | Đạt | `t5-health.jpg` |
+| T6 | Gửi dữ liệu không hợp lệ | Email sai, mật khẩu ngắn: 422. Không có token: 401. `/health` sau đó vẫn 200 | Đạt | `t6-t7-log-422.jpg` |
+| T7 | Xem log | Lọc "422" ra đúng hai request của T6 | Đạt | `t6-t7-log-422.jpg`, `t7-log-request.jpg` |
+
+T4 còn được thử khi chuyển vùng từ Amsterdam sang Singapore: Railway chép 113,27 MB của volume, ứng dụng thử kết nối lại 12 lần rồi tự chạy, dữ liệu còn nguyên (`chuyen-vung-ams-sin.jpg`).
+
+Giám sát: `giam-sat-ung-dung.jpg`, `giam-sat-database.jpg`. Chi phí: `chi-phi-usage.jpg`. CI: `github-actions.jpg`.
 
 ## Trước khi triển khai (23/12/2026)
 

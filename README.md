@@ -12,7 +12,7 @@ Project môn Cloud Computing. Người dùng tạo tài khoản, ghi công việ
 | Giao diện | HTML, CSS, JavaScript |
 | API | Python 3.13, FastAPI, SQLAlchemy |
 | Database | PostgreSQL |
-| Cloud | Railway (chạy container, PostgreSQL, log, số liệu) |
+| Cloud | Railway, vùng Singapore (chạy container, PostgreSQL, log, số liệu) |
 | CI | GitHub Actions, Docker Hub |
 
 ## Chạy trên máy cá nhân
@@ -57,7 +57,7 @@ GitHub Actions tự build và đẩy image lên Docker Hub khi gắn tag `v2`, `
    - `DATABASE_URL` = `${{Postgres.DATABASE_URL}}` (gõ đúng như vậy, Railway tự thay giá trị)
    - `JWT_SECRET` = chuỗi ngẫu nhiên
    - `DEMO_PASSWORD` = mật khẩu tự chọn, ít nhất 8 ký tự
-5. **Settings > Healthcheck Path**: `/health`. **Settings > Networking > Generate Domain** để có địa chỉ công khai.
+5. **Settings > Regions** của cả hai service: Southeast Asia (Singapore), gần người dùng ở Việt Nam. **Settings > Healthcheck Path**: `/health`. **Settings > Networking > Generate Domain** để có địa chỉ công khai.
 6. Bấm **Deploy**, xem log đến khi có dòng `Application startup complete`.
 
 ## Kiểm thử, log và giám sát
