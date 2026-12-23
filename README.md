@@ -3,7 +3,7 @@
 Project môn Cloud Computing. Người dùng tạo tài khoản, ghi công việc, đặt hạn và mức ưu tiên, lọc theo Chưa hoàn thành / Đã hoàn thành.
 
 **Thành viên:** _(điền họ tên, mã sinh viên, vai trò)_
-**Ứng dụng đang chạy:** _(điền URL sau khi triển khai)_
+**Ứng dụng đang chạy:** https://task-management-production-58a1beed.up.railway.app (tài khoản demo: `demo@example.com`, mật khẩu gửi riêng cho giảng viên)
 
 ![Sơ đồ kiến trúc](docs/architecture.png)
 

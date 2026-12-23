@@ -71,7 +71,7 @@ onSubmit("#auth-form", async (data, form) => {
   const result = await api(`/auth/${authMode}`, { method: "POST", body: data });
   session.token = result.access_token;
   form.reset();
-  history.replaceState(null, "", "#tong-quan");
+  history.replaceState(null, "", `${location.pathname}#tong-quan`); // bỏ mọi tham số thừa trên địa chỉ
   enter(result.user);
 });
 

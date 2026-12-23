@@ -44,19 +44,27 @@ jobs:
           echo "POSTGRES_PASSWORD=$(openssl rand -hex 16)" >> .env
           echo "JWT_SECRET=$(openssl rand -hex 32)" >> .env
           docker compose up --build --wait --wait-timeout 180
-      - name: Thử đi qua frontend tới backend và database
+      - name: Thử trang web, /health và đăng ký tài khoản
         run: |
-          curl -fsS localhost:8080/version.json | grep "\"$APP_VERSION\""
-          curl -fsS localhost:8080/api/info | grep "\"$APP_VERSION\""
-          curl -fsS localhost:8080/api/ready
+          curl -fsS localhost:8080/ | grep -q "Sổ Việc"
+          curl -fsS localhost:8080/health | grep "\"$APP_VERSION\""
           curl -fsS -H 'Content-Type: application/json' localhost:8080/api/auth/register \
             -d '{"email":"ci@example.com","full_name":"CI","password":"matkhau123"}' -o /dev/null
-      - name: Dữ liệu còn sau khi tạo lại container database
+      - name: T4 - Dữ liệu còn sau khi tạo lại toàn bộ container
         run: |
           docker compose down
           docker compose up --wait --wait-timeout 180
           curl -fsS -H 'Content-Type: application/json' localhost:8080/api/auth/login \
             -d '{"email":"ci@example.com","password":"matkhau123"}' -o /dev/null
+      - name: Sao lưu, xoá sạch rồi khôi phục database
+        run: |
+          login() { curl -s -o /dev/null -w '%{http_code}' -H 'Content-Type: application/json' \
+            localhost:8080/api/auth/login -d '{"email":"ci@example.com","password":"matkhau123"}'; }
+          docker compose exec -T db pg_dump -U task -Fc task > backup.dump
+          docker compose exec -T db psql -U task -qc 'DELETE FROM users'
+          test "$(login)" = 401   # tài khoản đã mất
+          docker compose exec -T db pg_restore -U task -d task --clean --if-exists < backup.dump
+          test "$(login)" = 200   # tài khoản đã trở lại
       - if: failure()
         run: docker compose logs
       - name: Đẩy lên Docker Hub
@@ -64,7 +72,7 @@ jobs:
         env: { TOKEN: "${{ secrets.DOCKERHUB_TOKEN }}" }
         run: |
           echo "$TOKEN" | docker login -u "$DOCKERHUB_USER" --password-stdin
-          docker compose push backend frontend
+          docker compose push app
           # Đọc lại từ Docker Hub để chắc chắn image đã lên (tên lấy từ docker-compose.yml).
           for image in $(docker compose config --images | grep "^$DOCKERHUB_USER/"); do
             docker buildx imagetools inspect "$image"
