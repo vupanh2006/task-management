@@ -7,10 +7,10 @@ Railway, 23/12/2026. Ảnh trong `screenshots/cloud/`, địa chỉ IP trong log
 | Mã | Tình huống | Kết quả quan sát được | Đánh giá | Ảnh |
 |---|---|---|---|---|
 | T1 | Mở URL công khai | Trang web hiển thị bình thường qua HTTPS | Đạt | `t1-tong-quan.jpg` |
-| T2 | Đăng ký và đăng nhập | Đăng nhập tài khoản demo được, thấy 9 công việc. Đăng ký tài khoản mới: **chưa thử trên cloud** | Chờ | |
+| T2 | Đăng ký và đăng nhập | Tạo tài khoản mới, vào được trang Tổng quan trống, đăng xuất rồi đăng nhập lại. Log: đăng ký 201, một lần nhập sai mật khẩu 401, đăng nhập 200 | Đạt | `t2-tai-khoan-moi.jpg`, `t2-log-dang-ky-dang-nhap.jpg` |
 | T3 | Thêm, sửa, xoá công việc | Từ 9 lên 10 việc, đổi được tên và trạng thái, xoá xong còn 9. Log: `DELETE /api/tasks/10` mã 204 | Đạt | `t3-them.jpg`, `t3-xoa.jpg`, `t3-sau-khi-xoa.jpg` |
 | T4 | Khởi động lại ứng dụng | Container được thay mới, công việc vừa tạo vẫn còn | Đạt | `t4-du-lieu-con-sau-trien-khai-lai.jpg` |
-| T5 | Gọi `/health` | `{"status":"ok","database":"ok","version":"v2"}` | Đạt | `t5-health.jpg` |
+| T5 | Gọi `/health` | `{"status":"ok","database":"ok","version":"v3"}` | Đạt | `t5-health.jpg` |
 | T6 | Gửi dữ liệu không hợp lệ | Email sai, mật khẩu ngắn: 422. Không có token: 401. `/health` sau đó vẫn 200 | Đạt | `t6-t7-log-422.jpg` |
 | T7 | Xem log | Lọc "422" ra đúng hai request của T6 | Đạt | `t6-t7-log-422.jpg`, `t7-log-request.jpg` |
 
