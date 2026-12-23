@@ -1,8 +1,13 @@
 # Sổ Việc: ứng dụng quản lý công việc trên cloud
 
-Project môn Cloud Computing. Người dùng tạo tài khoản, ghi công việc, đặt hạn và mức ưu tiên, lọc theo Chưa hoàn thành / Đã hoàn thành.
+Project môn Điện toán đám mây (Cloud Computing), giảng viên Tạ Quang Ngọc, Trường Đại học Việt Nhật. Người dùng tạo tài khoản, ghi công việc, đặt hạn và mức ưu tiên, lọc theo Chưa hoàn thành / Đã hoàn thành.
 
-**Thành viên:** _(điền họ tên, mã sinh viên, vai trò)_
+| Thành viên | Vai trò |
+|---|---|
+| Vũ Thị Phương Anh | Phát triển ứng dụng |
+| Phan Thu An | Database và kiểm thử |
+| Bùi Hữu Tưởng | Cloud/DevOps và tài liệu |
+
 **Ứng dụng đang chạy:** https://task-management-production-58a1beed.up.railway.app (tài khoản demo: `demo@example.com`, mật khẩu gửi riêng cho giảng viên)
 
 ![Sơ đồ kiến trúc](docs/architecture.png)
@@ -31,8 +36,8 @@ Mở http://localhost:8080. Dừng: `docker compose down` (dữ liệu vẫn cò
 ## Build Docker image
 
 ```bash
-docker build --build-arg APP_VERSION=v2 -t panhh/soviec:v2 .
-docker run -p 8080:8080 -e DATABASE_URL=postgresql://... -e JWT_SECRET=... panhh/soviec:v2
+docker build --build-arg APP_VERSION=v3 -t panhh/soviec:v3 .
+docker run -p 8080:8080 -e DATABASE_URL=postgresql://... -e JWT_SECRET=... panhh/soviec:v3
 ```
 
 GitHub Actions tự build và đẩy image lên Docker Hub khi gắn tag `v2`, `v3`... Cần hai secret `DOCKERHUB_USERNAME`, `DOCKERHUB_TOKEN`.

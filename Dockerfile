@@ -12,7 +12,7 @@ COPY backend/app ./app
 COPY frontend ./frontend
 
 # docker build --build-arg APP_VERSION=v3 ... để ghi số phiên bản khác.
-ARG APP_VERSION=v2
+ARG APP_VERSION=v3
 ENV APP_VERSION=$APP_VERSION FRONTEND_DIR=/srv/frontend
 
 # Không chạy bằng root: container bị chiếm thì thiệt hại cũng ít hơn.

@@ -15,10 +15,10 @@ services:
       retries: 10
 
   app:
-    image: ${DOCKERHUB_USER:-local}/soviec:${APP_VERSION:-v2}
+    image: ${DOCKERHUB_USER:-local}/soviec:${APP_VERSION:-v3}
     build:
       context: .
-      args: { APP_VERSION: "${APP_VERSION:-v2}" }
+      args: { APP_VERSION: "${APP_VERSION:-v3}" }
     environment:
       DATABASE_URL: postgresql://task:${POSTGRES_PASSWORD}@db:5432/task
       JWT_SECRET: ${JWT_SECRET:?Hay tao file .env tu .env.example}

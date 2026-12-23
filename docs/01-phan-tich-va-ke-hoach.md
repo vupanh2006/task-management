@@ -16,8 +16,8 @@
 | URL công khai trên cloud | Xong, vùng Singapore | https://task-management-production-58a1beed.up.railway.app |
 | Log và ít nhất một số liệu giám sát | Xong | `screenshots/cloud/` |
 | Theo dõi chi phí | Xong | `screenshots/cloud/chi-phi-usage.jpg` |
-| Xác thực đa yếu tố cho tài khoản | **Chưa** | GitHub, Railway |
-| Kiểm thử T1–T7 trên cloud | Đạt 6/7, T2 còn thiếu bước đăng ký | `docs/test-results.md` |
+| Xác thực đa yếu tố cho tài khoản | **Chưa bật**, việc cần làm tiếp | Railway |
+| Kiểm thử T1–T7 trên cloud | Đạt 7/7 | `docs/test-results.md` |
 | Chạy được trên máy ít nhất 2 thành viên | **Mới 1 máy** | `scripts/chay-local.bat` |
 | Một thành viên khác triển khai lại theo README | **Chưa** | `README.md` |
 

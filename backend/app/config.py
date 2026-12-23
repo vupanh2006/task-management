@@ -13,7 +13,7 @@ class Settings(BaseSettings):
     jwt_secret: str = Field(min_length=32)
 
     jwt_expire_minutes: int = 480
-    app_version: str = "v2"
+    app_version: str = "v3"
     # Container chạy theo giờ UTC, nên phải chỉ rõ múi giờ để tính "quá hạn" cho đúng.
     app_timezone: str = "Asia/Ho_Chi_Minh"
     # Thư mục giao diện; Dockerfile và scripts/chay_local.py đã đặt sẵn.
