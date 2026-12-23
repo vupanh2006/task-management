@@ -3,8 +3,6 @@
 .env.local
 *.pem
 *.key
-*kubeconfig*
-k8s/secret.yaml
 
 # Sinh ra khi chạy
 .venv/
@@ -16,3 +14,4 @@ docs/ket-qua-kiem-tra-may.txt
 # Công cụ
 .idea/
 .vscode/
+*.dump

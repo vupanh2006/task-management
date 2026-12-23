@@ -60,11 +60,10 @@
     <div class="sidebar-foot">
       <p id="who"></p>
       <button class="link" data-action="logout"><svg><use href="#i-exit"/></svg>Đăng xuất</button>
-      <!-- Phiên bản và tên Pod: bằng chứng khi demo update, rollback và cân bằng tải -->
+      <!-- Phiên bản đang chạy: để biết bản mới đã lên cloud chưa -->
       <dl id="build">
-        <dt>Giao diện</dt><dd id="fe-version">…</dd>
-        <dt>API</dt><dd id="be-version">…</dd>
-        <dt>Pod</dt><dd id="be-pod">…</dd>
+        <dt>Phiên bản</dt><dd id="version">…</dd>
+        <dt>Máy chủ</dt><dd id="host">…</dd>
       </dl>
     </div>
   </aside>
@@ -102,8 +101,8 @@
         <label class="search"><span class="sr">Tìm công việc</span><svg><use href="#i-search"/></svg>
           <input name="q" type="search" placeholder="Tìm theo tên hoặc mô tả" maxlength="200"></label>
         <label><span class="sr">Lọc theo trạng thái</span><select name="status">
-          <option value="">Mọi trạng thái</option><option value="todo">Cần làm</option>
-          <option value="in_progress">Đang làm</option><option value="done">Hoàn thành</option></select></label>
+          <option value="">Mọi trạng thái</option><option value="not_done">Chưa hoàn thành</option><option value="done">Đã hoàn thành</option><option value="todo">Cần làm</option>
+          <option value="in_progress">Đang làm</option></select></label>
         <label><span class="sr">Lọc theo mức ưu tiên</span><select name="priority">
           <option value="">Mọi mức ưu tiên</option><option value="high">Cao</option>
           <option value="medium">Trung bình</option><option value="low">Thấp</option></select></label>
@@ -153,7 +152,7 @@
     <label class="field">Mô tả <textarea name="description" rows="3" maxlength="5000"></textarea></label>
     <div class="field-row">
       <label class="field">Trạng thái <select name="status">
-        <option value="todo">Cần làm</option><option value="in_progress">Đang làm</option><option value="done">Hoàn thành</option></select></label>
+        <option value="todo">Cần làm</option><option value="in_progress">Đang làm</option><option value="done">Đã hoàn thành</option></select></label>
       <label class="field">Mức ưu tiên <select name="priority">
         <option value="low">Thấp</option><option value="medium">Trung bình</option><option value="high">Cao</option></select></label>
       <label class="field">Hạn hoàn thành <input name="due_date" type="date" min="2000-01-01" max="2100-12-31"></label>

@@ -7,7 +7,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 REMOTE = sys.argv[1] if len(sys.argv) > 1 else "https://github.com/vupanh2006/task-management.git"
 # Những file không bao giờ được đưa lên GitHub (.gitignore đã chặn, đây là lớp kiểm tra thứ hai).
-FORBIDDEN = (".env", ".env.local", "secret.yaml", "local.db")
+FORBIDDEN = (".env", ".env.local", "local.db")
 
 
 def git(*args, check=True):

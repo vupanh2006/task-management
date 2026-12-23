@@ -47,7 +47,7 @@ def set_status(task: Task, status: Status) -> None:
 @router.get("", response_model=TaskPage)
 def list_tasks(
     q: str = Query("", max_length=200, description="Tìm trong tên và mô tả"),
-    status: Status | None = None,
+    status: Status | Literal["not_done"] | None = Query(None, description="not_done: mọi việc chưa hoàn thành"),
     priority: Priority | None = None,
     sort: Literal["due", "priority", "newest"] = "due",
     page: int = Query(1, ge=1),
@@ -61,7 +61,9 @@ def list_tasks(
         text = q.strip()
         query = query.where(or_(Task.title.icontains(text, autoescape=True),
                                 Task.description.icontains(text, autoescape=True)))
-    if status:
+    if status == "not_done":
+        query = query.where(Task.status != Status.done)
+    elif status:
         query = query.where(Task.status == status)
     if priority:
         query = query.where(Task.priority == priority)

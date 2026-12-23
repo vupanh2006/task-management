@@ -1,71 +1,86 @@
-# Sổ Việc: website quản lý công việc
+# Sổ Việc: ứng dụng quản lý công việc trên cloud
 
-Bài tập nhóm: đóng gói ứng dụng web bằng Docker và triển khai lên cluster Kubernetes 1 control plane + 2 worker.
+Project môn Cloud Computing. Người dùng tạo tài khoản, ghi công việc, đặt hạn và mức ưu tiên, lọc theo Chưa hoàn thành / Đã hoàn thành.
 
-```
-Trình duyệt ──> Frontend (nginx) ──/api──> Backend (FastAPI) ──> PostgreSQL
-```
+**Thành viên:** _(điền họ tên, mã sinh viên, vai trò)_
+**Ứng dụng đang chạy:** _(điền URL sau khi triển khai)_
 
-| Thư mục | Nội dung |
+![Sơ đồ kiến trúc](docs/architecture.png)
+
+| Phần | Công nghệ |
 |---|---|
-| `frontend/` | HTML, CSS, JavaScript thuần; `nginx.conf`; Dockerfile |
-| `backend/` | FastAPI, SQLAlchemy, JWT; kiểm thử trong `tests/`; Dockerfile |
-| `docker-compose.yml` | Chạy thử cả 3 thành phần trên một máy |
-| `.github/workflows/ci.yml` | GitHub kiểm thử, build và đẩy image lên Docker Hub |
-| `k8s/` | File YAML cho Kubernetes |
-| `scripts/` | Chạy nhanh trên Windows không cần Docker |
-| `docs/` | Phân tích đề, kiến trúc, kế hoạch nhóm |
+| Giao diện | HTML, CSS, JavaScript |
+| API | Python 3.13, FastAPI, SQLAlchemy |
+| Database | PostgreSQL |
+| Cloud | Railway (chạy container, PostgreSQL, log, số liệu) |
+| CI | GitHub Actions, Docker Hub |
 
-## Trạng thái
+## Chạy trên máy cá nhân
 
-- [x] Giai đoạn 1: phân tích và chuẩn bị
-- [x] Giai đoạn 2: website, đã kiểm thử
-- [x] Giai đoạn 3: Docker, image `v1` trên Docker Hub: `panhh/soviec-backend`, `panhh/soviec-frontend`
-- [ ] Giai đoạn 4–7: cloud, Kubernetes (đã viết YAML trong `k8s/`, chưa chạy trên cluster), thí nghiệm, báo cáo
+**Cách 1, không cần Docker (Windows):** cài Python 3.11 trở lên, bấm đúp `scripts\chay-local.bat`, mở http://localhost:8000. Cách này dùng SQLite.
 
-## Chạy trên Windows, không cần Docker
-
-Cần Python 3.11 trở lên. Bấm đúp `scripts\chay-local.bat`, chờ cài thư viện, trình duyệt tự mở http://localhost:8000.
-Cách này dùng SQLite thay PostgreSQL và không có nginx, chỉ để xem và sửa code.
-
-## Chạy bằng Docker Compose
+**Cách 2, bằng Docker Compose:**
 
 ```bash
-cp .env.example .env        # rồi điền POSTGRES_PASSWORD và JWT_SECRET
+cp .env.example .env        # rồi điền các giá trị
 docker compose up --build --wait
 ```
 
-Mở http://localhost:8080. Dừng: `docker compose down` (dữ liệu vẫn còn trong volume).
+Mở http://localhost:8080. Dừng: `docker compose down` (dữ liệu vẫn còn).
 
-Tạo dữ liệu mẫu, tài khoản `demo@example.com` với mật khẩu bạn tự đặt:
-
-```bash
-docker compose exec -e DEMO_PASSWORD=mat-khau-ban-chon backend python -m app.seed
-```
-
-## Đẩy image lên Docker Hub bằng GitHub Actions
-
-1. Docker Hub: **Account settings > Personal access tokens**, tạo token quyền Read & Write.
-2. GitHub: **Settings > Secrets and variables > Actions**, thêm `DOCKERHUB_USERNAME` và `DOCKERHUB_TOKEN`.
-3. Đánh dấu phiên bản: `git tag v1 && git push origin v1`.
-
-Kết quả: `<tài khoản>/soviec-backend:v1` và `<tài khoản>/soviec-frontend:v1`. Không dùng tag `latest`.
-
-## Kiểm thử backend
+## Build Docker image
 
 ```bash
-cd backend
-pip install -r requirements-dev.txt
-pytest
+docker build --build-arg APP_VERSION=v2 -t panhh/soviec:v2 .
+docker run -p 8080:8080 -e DATABASE_URL=postgresql://... -e JWT_SECRET=... panhh/soviec:v2
 ```
 
-Mặc định chạy với SQLite tạm. Đặt `TEST_DATABASE_URL` để chạy với PostgreSQL (mọi bảng trong database đó sẽ bị xoá).
+GitHub Actions tự build và đẩy image lên Docker Hub khi gắn tag `v2`, `v3`... Cần hai secret `DOCKERHUB_USERNAME`, `DOCKERHUB_TOKEN`.
 
-## Biến môi trường của backend
+## Biến môi trường
 
 | Biến | Bắt buộc | Ý nghĩa |
 |---|---|---|
-| `DATABASE_URL` | Có | Đường dẫn kết nối database |
-| `JWT_SECRET` | Có | Khoá ký token, ít nhất 32 ký tự, mọi Pod dùng chung |
+| `DATABASE_URL` | Có | Địa chỉ kết nối PostgreSQL |
+| `JWT_SECRET` | Có | Khoá ký phiên đăng nhập, ít nhất 32 ký tự |
+| `DEMO_PASSWORD` | Không | Có thì tạo tài khoản `demo@example.com` với mật khẩu này và 9 công việc mẫu |
 | `JWT_EXPIRE_MINUTES` | Không (480) | Thời hạn đăng nhập |
 | `APP_TIMEZONE` | Không (Asia/Ho_Chi_Minh) | Múi giờ để tính quá hạn |
+| `PORT` | Không (8080) | Cổng, nền tảng cloud tự đặt |
+
+## Triển khai lên Railway
+
+1. Vào https://railway.com, đăng nhập bằng GitHub.
+2. **New Project > Deploy from GitHub repo**, chọn repository này. Railway tự nhận ra `Dockerfile`.
+3. Trong project, thêm **Database > PostgreSQL**.
+4. Mở service ứng dụng, mục **Variables**, thêm:
+   - `DATABASE_URL` = `${{Postgres.DATABASE_URL}}` (gõ đúng như vậy, Railway tự thay giá trị)
+   - `JWT_SECRET` = chuỗi ngẫu nhiên
+   - `DEMO_PASSWORD` = mật khẩu tự chọn, ít nhất 8 ký tự
+5. **Settings > Healthcheck Path**: `/health`. **Settings > Networking > Generate Domain** để có địa chỉ công khai.
+6. Bấm **Deploy**, xem log đến khi có dòng `Application startup complete`.
+
+## Kiểm thử, log và giám sát
+
+```bash
+cd backend && pip install -r requirements-dev.txt && pytest
+```
+
+- Trạng thái: `<URL>/health`. Tài liệu API: `<URL>/api/docs`.
+- Log: Railway > service ứng dụng > **Deployments > View logs**. Số liệu CPU, bộ nhớ, mạng: tab **Metrics**.
+- Kiểm thử tải: `scripts\kiem-thu-tai.bat`. Kết quả các bài: [docs/test-results.md](docs/test-results.md).
+
+## Sao lưu và khôi phục (Docker Compose)
+
+```bash
+docker compose exec -T db pg_dump -U task -Fc task > backup.dump
+docker compose exec -T db pg_restore -U task -d task --clean --if-exists < backup.dump
+```
+
+## Xoá tài nguyên cloud sau khi chấm
+
+Railway > project > **Settings > Danger > Delete Project**: xoá cả ứng dụng, database và ổ đĩa. Sau đó xoá token Docker Hub.
+
+## Nguồn tham khảo
+
+Font [Be Vietnam Pro](https://github.com/bettergui/BeVietnamPro) (giấy phép OFL, xem `frontend/fonts/LICENSE`). Mã nguồn được viết với sự hỗ trợ của Claude (Anthropic).

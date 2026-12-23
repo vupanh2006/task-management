@@ -1,0 +1,7 @@
+# Chỉ đưa vào image những gì cần để chạy.
+*
+!backend/requirements.txt
+!backend/app
+!frontend
+**/__pycache__
+**/.env*

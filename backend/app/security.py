@@ -25,8 +25,8 @@ def verify_password(password: str, hashed: str) -> bool:
 
 
 def create_token(user_id: int) -> str:
-    """JWT được ký bằng JWT_SECRET. Mọi Pod backend dùng chung khoá này (từ Secret),
-    nên Pod nào cũng kiểm tra được token do Pod khác cấp."""
+    """JWT được ký bằng JWT_SECRET. Server không phải lưu phiên đăng nhập,
+    nên khởi động lại ứng dụng thì người dùng vẫn đang đăng nhập."""
     s = get_settings()
     expires = datetime.now(timezone.utc) + timedelta(minutes=s.jwt_expire_minutes)
     return jwt.encode({"sub": str(user_id), "exp": expires}, s.jwt_secret, algorithm=ALGORITHM)

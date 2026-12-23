@@ -1,5 +1,5 @@
-// Mọi lời gọi tới Backend đi qua đây. Đường dẫn là "/api/..." (cùng địa chỉ với trang web);
-// nginx nhận và chuyển tiếp tới Service "backend", nên trình duyệt không cần biết địa chỉ backend.
+// Mọi lời gọi tới Backend đi qua đây. Đường dẫn là "/api/..." vì API và giao diện nằm chung một địa chỉ,
+// nên không phải ghi cứng tên miền: chạy trên máy hay trên cloud đều dùng được.
 
 const KEY = "taskapp.token";
 
@@ -24,7 +24,7 @@ export async function api(path, { method = "GET", body } = {}) {
     throw new ApiError("Không kết nối được máy chủ. Kiểm tra mạng rồi thử lại.", 0);
   }
   if (res.status === 204) return null;
-  const data = await res.json().catch(() => null); // nginx báo lỗi bằng HTML, không phải JSON
+  const data = await res.json().catch(() => null); // nền tảng cloud có thể báo lỗi bằng HTML, không phải JSON
   if (!res.ok || data === null) {
     const message = typeof data?.detail === "string" ? data.detail : "Máy chủ đang bận. Thử lại sau ít phút.";
     throw new ApiError(message, res.status);

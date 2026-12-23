@@ -1,4 +1,4 @@
-# Chạy thử toàn bộ hệ thống bằng Docker:  docker compose up --build --wait
+# Chạy ứng dụng kèm PostgreSQL bằng Docker:  docker compose up --build --wait
 # Mở http://localhost:8080
 services:
   db:
@@ -14,30 +14,23 @@ services:
       interval: 5s
       retries: 10
 
-  backend:
-    image: ${DOCKERHUB_USER:-local}/soviec-backend:${APP_VERSION:-v1}
+  app:
+    image: ${DOCKERHUB_USER:-local}/soviec:${APP_VERSION:-v2}
     build:
-      context: ./backend
-      args: { APP_VERSION: "${APP_VERSION:-v1}" }
+      context: .
+      args: { APP_VERSION: "${APP_VERSION:-v2}" }
     environment:
-      DATABASE_URL: postgresql+psycopg://task:${POSTGRES_PASSWORD}@db:5432/task
+      DATABASE_URL: postgresql://task:${POSTGRES_PASSWORD}@db:5432/task
       JWT_SECRET: ${JWT_SECRET:?Hay tao file .env tu .env.example}
-    depends_on:
-      db: { condition: service_healthy }
-    healthcheck:
-      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://localhost:8000/api/ready', timeout=3)"]
-      interval: 5s
-      retries: 12
-
-  frontend:
-    image: ${DOCKERHUB_USER:-local}/soviec-frontend:${APP_VERSION:-v1}
-    build:
-      context: ./frontend
-      args: { APP_VERSION: "${APP_VERSION:-v1}" }
+      DEMO_PASSWORD: ${DEMO_PASSWORD:-}
     ports:
       - "8080:8080"
     depends_on:
-      backend: { condition: service_healthy }
+      db: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://localhost:8080/health', timeout=3)"]
+      interval: 5s
+      retries: 12
 
 volumes:
   db-data:

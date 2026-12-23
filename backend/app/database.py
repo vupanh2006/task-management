@@ -12,7 +12,7 @@ log = logging.getLogger("uvicorn.error")
 url = get_settings().database_url
 is_sqlite = url.startswith("sqlite")
 
-# pool_pre_ping: thử kết nối trước khi dùng, nhờ vậy backend tự hồi phục khi Pod database khởi động lại.
+# pool_pre_ping: thử kết nối trước khi dùng, nhờ vậy ứng dụng tự hồi phục khi database khởi động lại.
 engine = create_engine(
     url,
     pool_pre_ping=True,
@@ -39,7 +39,7 @@ def init_db(retries: int = 20, delay: float = 3) -> None:
         try:
             with engine.begin() as conn:
                 if not is_sqlite:
-                    # Nhiều Pod backend khởi động cùng lúc có thể cùng tạo bảng và báo lỗi.
+                    # Nhiều bản ứng dụng khởi động cùng lúc có thể cùng tạo bảng và báo lỗi.
                     # Khoá này buộc chúng lần lượt; tự nhả khi giao dịch kết thúc.
                     conn.execute(text("SELECT pg_advisory_xact_lock(20261223)"))
                 Base.metadata.create_all(conn)

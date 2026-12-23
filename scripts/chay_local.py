@@ -1,7 +1,6 @@
 """Chạy website trên máy cá nhân, KHÔNG cần Docker hay PostgreSQL.
 
-Dùng SQLite (một file) thay PostgreSQL và để backend phục vụ luôn giao diện.
-Chỉ để xem và sửa code; bản nộp dùng nginx + PostgreSQL trong container.
+Dùng SQLite (một file) thay PostgreSQL. Chỉ để xem và sửa code; bản trên cloud dùng PostgreSQL.
 """
 import os
 import secrets

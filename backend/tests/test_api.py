@@ -2,8 +2,13 @@ from datetime import timedelta
 
 import jwt
 import pytest
+from sqlalchemy.exc import OperationalError
 
+from app.config import Settings
+from app.database import get_db
+from app.main import app
 from app.routers.tasks import today
+from app.seed import seed_demo
 
 
 def day(offset):
@@ -98,6 +103,8 @@ def test_search_filter_sort_and_paging(client, signup):
     assert titles(q="100%") == ["Đạt 100% điểm"]
     assert titles(q="%") == ["Đạt 100% điểm"]
     assert titles(status="todo", priority="high") == ["Đạt 100% điểm"]
+    assert titles(status="not_done") == ["Mua sách", "Học Docker", "Đạt 100% điểm"]
+    assert titles(status="done") == ["Học Kubernetes"]
     assert titles() == ["Mua sách", "Học Docker", "Đạt 100% điểm", "Học Kubernetes"]
     assert titles(sort="priority") == ["Đạt 100% điểm", "Mua sách", "Học Docker", "Học Kubernetes"]
     assert titles(page=2, page_size=3) == ["Học Kubernetes"]
@@ -113,7 +120,38 @@ def test_stats(client, signup):
     assert [t["due_date"] for t in s["upcoming"]] == [day(-1), day(0), day(6)]
 
 
-def test_system_endpoints(client):
-    assert client.get("/api/health").json() == {"status": "ok"}
-    assert client.get("/api/ready").status_code == 200
-    assert client.get("/api/info").json()["version"] == "v1"
+def test_health_and_info(client):
+    r = client.get("/health")
+    assert r.status_code == 200 and r.json()["status"] == "ok" and r.json()["database"] == "ok"
+    assert client.get("/api/info").json()["version"]
+
+
+def test_database_down_is_reported_not_crashed(client):
+    def broken():
+        class Broken:
+            def execute(self, *_):
+                raise OperationalError("SELECT 1", {}, Exception("mất kết nối"))
+            scalar = execute
+        yield Broken()
+    app.dependency_overrides[get_db] = broken
+    try:
+        assert client.get("/health").status_code == 503
+        r = client.post("/api/auth/login", json={"email": "a@example.com", "password": "x"})
+        assert r.status_code == 503 and "database" in r.json()["detail"]
+    finally:
+        app.dependency_overrides.clear()
+    assert client.get("/health").status_code == 200
+
+
+def test_demo_account_is_seeded_once(client):
+    seed_demo("matkhaudemo1")
+    seed_demo("matkhaudemo2")
+    login = lambda p: client.post("/api/auth/login", json={"email": "demo@example.com", "password": p})
+    assert login("matkhaudemo1").status_code == 401
+    h = {"Authorization": f"Bearer {login('matkhaudemo2').json()['access_token']}"}
+    assert client.get("/api/tasks/stats", headers=h).json()["total"] == 9
+
+
+@pytest.mark.parametrize("url", ["postgres://u:p@h/d", "postgresql://u:p@h/d", "postgresql+psycopg://u:p@h/d"])
+def test_cloud_database_url_is_normalised(url):
+    assert Settings(database_url=url, jwt_secret="x" * 32).database_url == "postgresql+psycopg://u:p@h/d"

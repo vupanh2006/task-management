@@ -1,7 +1,7 @@
 import { api, session } from "./api.js";
 import { $, addDays, el, formatDay, icon, relativeDay, toast } from "./ui.js";
 
-const STATUS = { todo: "Cần làm", in_progress: "Đang làm", done: "Hoàn thành" };
+const STATUS = { todo: "Cần làm", in_progress: "Đang làm", done: "Đã hoàn thành" };
 const PRIORITY = { low: "Thấp", medium: "Trung bình", high: "Cao" };
 const VIEWS = ["tong-quan", "cong-viec", "ca-nhan"];
 const PAGE_SIZE = 10;
@@ -121,15 +121,11 @@ function refresh() {
   if (!$("#view-cong-viec").hidden) return run(loadTasks);
 }
 
-/** Hiện phiên bản và tên Pod backend vừa trả lời. */
+/** Hiện phiên bản và tên container đang phục vụ. */
 async function showBuild() {
-  const [web, server] = await Promise.all([
-    fetch("version.json", { cache: "no-store" }).then((r) => r.json()).catch(() => null),
-    api("/info").catch(() => null),
-  ]);
-  $("#fe-version").textContent = web?.version ?? "không rõ";
-  $("#be-version").textContent = server?.version ?? "mất kết nối";
-  $("#be-pod").textContent = server?.pod ?? "không rõ";
+  const info = await api("/info").catch(() => null);
+  $("#version").textContent = info?.version ?? "mất kết nối";
+  $("#host").textContent = info?.host ?? "không rõ";
 }
 
 /* ---------- Tổng quan ---------- */
