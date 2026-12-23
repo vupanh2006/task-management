@@ -1,0 +1,5 @@
+# Namespace: "ngăn riêng" chứa mọi tài nguyên của ứng dụng.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: soviec

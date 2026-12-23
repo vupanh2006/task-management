@@ -1,0 +1,73 @@
+# PostgreSQL và ổ lưu dữ liệu bền vững.
+# Dữ liệu nằm trong /var/lib/soviec-db trên worker1, nên xoá hay tạo lại Pod không mất dữ liệu.
+# Đánh đổi: Pod database chỉ chạy được trên worker1. worker1 tắt thì database cũng ngừng.
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: soviec-db
+spec:
+  capacity: { storage: 5Gi }
+  accessModes: [ReadWriteOnce]
+  persistentVolumeReclaimPolicy: Retain   # xoá PVC cũng không xoá dữ liệu
+  storageClassName: manual
+  claimRef: { namespace: soviec, name: db-data }   # giữ ổ này riêng cho PVC bên dưới
+  hostPath: { path: /var/lib/soviec-db, type: DirectoryOrCreate }
+  nodeAffinity:
+    required:
+      nodeSelectorTerms:
+        - matchExpressions:
+            - { key: kubernetes.io/hostname, operator: In, values: [worker1] }
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: db-data
+  namespace: soviec
+spec:
+  storageClassName: manual
+  volumeName: soviec-db
+  accessModes: [ReadWriteOnce]
+  resources: { requests: { storage: 5Gi } }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: db
+  namespace: soviec
+spec:
+  replicas: 1                 # KHÔNG tăng: hai PostgreSQL cùng ghi một thư mục sẽ hỏng dữ liệu
+  strategy: { type: Recreate }  # tắt hẳn Pod cũ rồi mới bật Pod mới, cũng vì lý do trên
+  selector: { matchLabels: { app: db } }
+  template:
+    metadata: { labels: { app: db } }
+    spec:
+      containers:
+        - name: postgres
+          image: postgres:17-bookworm
+          ports: [{ containerPort: 5432 }]
+          env:
+            - { name: POSTGRES_USER, value: task }
+            - { name: POSTGRES_DB, value: task }
+            - { name: PGDATA, value: /var/lib/postgresql/data/pgdata }
+            - name: POSTGRES_PASSWORD
+              valueFrom: { secretKeyRef: { name: app-secret, key: POSTGRES_PASSWORD } }
+          readinessProbe:
+            exec: { command: [pg_isready, -U, task, -d, task] }
+            periodSeconds: 5
+            timeoutSeconds: 3
+          resources:
+            requests: { cpu: 100m, memory: 256Mi }
+            limits: { memory: 512Mi }
+          volumeMounts: [{ name: data, mountPath: /var/lib/postgresql/data }]
+      volumes:
+        - name: data
+          persistentVolumeClaim: { claimName: db-data }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: db
+  namespace: soviec
+spec:
+  selector: { app: db }
+  ports: [{ port: 5432 }]

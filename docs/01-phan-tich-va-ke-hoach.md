@@ -87,5 +87,5 @@ Website đã mở được trên máy Windows của nhóm bằng `chay-local.bat
 - Kịch bản trình duyệt tự động (đăng ký, thêm, sửa, xoá, lọc, tìm, phân trang, đổi mật khẩu, đăng xuất) đạt qua nginx + PostgreSQL và ở chế độ `chay_local.py`; không tràn ngang ở 390, 820 và 1100 px.
 - 4 backend khởi động cùng lúc trên database trống: đều chạy, không lỗi.
 - Tắt PostgreSQL: `/api/health` vẫn 200, `/api/ready` trả 503; bật lại thì tự hồi phục.
-- Hai Dockerfile build và chạy được trên **image gốc thay thế** (môi trường này không tải được từ Docker Hub). Build với image gốc thật sẽ được kiểm chứng ở giai đoạn 3.
+- Hai Dockerfile build và chạy được trên **image gốc thay thế** (môi trường này không tải được từ Docker Hub). Ngày 23/12/2026 GitHub Actions đã build với image gốc thật và chạy cả hệ thống bằng Docker Compose thành công.
 - Ảnh chụp thật nằm trong `screenshots/giai-doan-2/`.

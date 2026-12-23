@@ -1,0 +1,9 @@
+# Cấu hình KHÔNG bí mật của backend.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: backend-config
+  namespace: soviec
+data:
+  APP_TIMEZONE: Asia/Ho_Chi_Minh
+  JWT_EXPIRE_MINUTES: "480"

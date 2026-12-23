@@ -1,0 +1,49 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: frontend
+  namespace: soviec
+spec:
+  replicas: 2
+  selector: { matchLabels: { app: frontend } }
+  strategy:
+    rollingUpdate: { maxSurge: 1, maxUnavailable: 0 }   # luôn đủ Pod phục vụ trong lúc cập nhật
+  template:
+    metadata: { labels: { app: frontend } }
+    spec:
+      # Chia đều Pod ra các worker, số Pod giữa hai worker chênh nhau tối đa 1.
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: DoNotSchedule
+          # Bỏ qua node không nhận Pod (control plane, worker đang hỏng) khi đếm.
+          # Thiếu dòng này thì không scale lên 4 được, và Pod thay thế bị kẹt khi một worker tắt.
+          nodeTaintsPolicy: Honor
+          matchLabelKeys: [pod-template-hash]   # đếm riêng từng phiên bản khi cập nhật
+          labelSelector: { matchLabels: { app: frontend } }
+      # Worker mất liên lạc quá 60 giây thì tạo Pod thay thế ở worker còn lại (mặc định là 300 giây).
+      tolerations:
+        - { key: node.kubernetes.io/unreachable, operator: Exists, effect: NoExecute, tolerationSeconds: 60 }
+        - { key: node.kubernetes.io/not-ready, operator: Exists, effect: NoExecute, tolerationSeconds: 60 }
+      containers:
+        - name: frontend
+          image: panhh/soviec-frontend:v1
+          ports: [{ containerPort: 8080 }]
+          # Hỏng liên tục thì khởi động lại container.
+          livenessProbe:
+            httpGet: { path: /healthz, port: 8080 }
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            timeoutSeconds: 3
+          # Chưa sẵn sàng thì Service không gửi request tới Pod này.
+          readinessProbe:
+            httpGet: { path: /healthz, port: 8080 }
+            periodSeconds: 5
+            timeoutSeconds: 4
+          # Chờ 5 giây trước khi tắt, để Service kịp ngừng gửi request tới Pod cũ.
+          lifecycle:
+            preStop: { sleep: { seconds: 5 } }
+          resources:
+            requests: { cpu: 50m, memory: 32Mi }
+            limits: { memory: 256Mi }
+          securityContext: { runAsNonRoot: true, allowPrivilegeEscalation: false }

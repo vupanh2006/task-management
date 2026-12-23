@@ -12,6 +12,7 @@ Trình duyệt ──> Frontend (nginx) ──/api──> Backend (FastAPI) ─�
 | `backend/` | FastAPI, SQLAlchemy, JWT; kiểm thử trong `tests/`; Dockerfile |
 | `docker-compose.yml` | Chạy thử cả 3 thành phần trên một máy |
 | `.github/workflows/ci.yml` | GitHub kiểm thử, build và đẩy image lên Docker Hub |
+| `k8s/` | File YAML cho Kubernetes |
 | `scripts/` | Chạy nhanh trên Windows không cần Docker |
 | `docs/` | Phân tích đề, kiến trúc, kế hoạch nhóm |
 
@@ -19,8 +20,8 @@ Trình duyệt ──> Frontend (nginx) ──/api──> Backend (FastAPI) ─�
 
 - [x] Giai đoạn 1: phân tích và chuẩn bị
 - [x] Giai đoạn 2: website, đã kiểm thử
-- [ ] Giai đoạn 3: Docker (đã viết file, chưa build với image gốc và chưa đẩy lên Docker Hub)
-- [ ] Giai đoạn 4–7: cloud, Kubernetes, thí nghiệm, báo cáo
+- [x] Giai đoạn 3: Docker, image `v1` trên Docker Hub: `panhh/soviec-backend`, `panhh/soviec-frontend`
+- [ ] Giai đoạn 4–7: cloud, Kubernetes (đã viết YAML trong `k8s/`, chưa chạy trên cluster), thí nghiệm, báo cáo
 
 ## Chạy trên Windows, không cần Docker
 
