@@ -18,7 +18,7 @@
 | Theo dõi chi phí | Xong | `screenshots/cloud/chi-phi-usage.jpg` |
 | Xác thực đa yếu tố cho tài khoản | **Chưa bật**, việc cần làm tiếp | Railway |
 | Kiểm thử T1–T7 trên cloud | Đạt 7/7 | `docs/test-results.md` |
-| Chạy được trên máy ít nhất 2 thành viên | **Mới 1 máy** | `scripts/chay-local.bat` |
+| Chạy được trên máy ít nhất 2 thành viên | Xong, máy của Vũ Thị Phương Anh và Bùi Hữu Tưởng | `scripts/chay-local.bat`, báo cáo mục 6.6 |
 | Một thành viên khác triển khai lại theo README | **Chưa** | `README.md` |
 
 ## 2. Sản phẩm nộp
@@ -27,10 +27,10 @@
 |---|---|
 | Link Git | Có |
 | Link ứng dụng đang chạy | Có |
-| Báo cáo PDF 10–20 trang | Có bản thảo, nhóm điền tên và phần còn thiếu |
-| Slide | Có, nhóm điền tên |
-| Video demo 5–7 phút | Chưa, có kịch bản |
-| Bảng phân công và tỷ lệ đóng góp | Chưa, nhóm tự thống nhất |
+| Báo cáo PDF 10–20 trang | Có, 17 trang |
+| Slide | Có, 14 trang |
+| Video demo 5–7 phút | Có, 5 phút 32 giây |
+| Bảng phân công và tỷ lệ đóng góp | Có, báo cáo mục 10 |
 
 ## 3. Điểm cộng
 
@@ -71,8 +71,8 @@ Giả định chạy liên tục, ít người dùng. RAM và CPU lấy từ Met
 
 Đề ghi nhóm 5 sinh viên, nhóm hiện có 3. Mọi người đều phải trình bày.
 
-| Vai trò | Việc còn lại |
+| Vai trò | Thành viên |
 |---|---|
-| Phát triển ứng dụng | Trình bày giao diện và API, quay phần demo |
-| Database và kiểm thử | Làm T1–T7 trên cloud, đo tải, chụp ảnh |
-| Cloud/DevOps và tài liệu | Triển khai Railway, log, chi phí, báo cáo |
+| Phát triển ứng dụng | Vũ Thị Phương Anh |
+| Database và kiểm thử | Phan Thu An |
+| Cloud/DevOps và tài liệu | Bùi Hữu Tưởng |
